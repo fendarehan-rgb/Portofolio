@@ -1,0 +1,115 @@
+/*
+ * Centralized CSS motion variables mirroring `src/config/motion.ts`.
+ * Keep these aligned when tuning site-wide rhythm.
+ */
+
+:root {
+  --motion-fast: 240ms;
+  --motion-normal: 400ms;
+  --motion-slow: 680ms;
+  --motion-narrative: 950ms;
+
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Smooth hairline underline interaction used on editorial links */
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.editorial-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform var(--motion-normal) var(--ease-standard);
+}
+
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after,
+.editorial-link[data-active='true']::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Variable font subtle weight & width emphasis transition */
+.var-type-hover {
+  font-variation-settings: 'wdth' 100, 'wght' 500;
+  transition:
+    font-variation-settings var(--motion-normal) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard);
+}
+
+.var-type-hover:hover,
+.var-type-hover:focus-visible {
+  font-variation-settings: 'wdth' 112, 'wght' 600;
+}
+
+/* Progressive View Transitions API styling */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-normal);
+  animation-timing-function: var(--ease-standard);
+}
+
+::view-transition-old(project-drawer) {
+  animation: drawer-fade-out var(--motion-fast) var(--ease-exit) both;
+}
+
+::view-transition-new(project-drawer) {
+  animation: drawer-slide-in var(--motion-normal) var(--ease-standard) both;
+}
+
+@keyframes drawer-fade-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes drawer-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Strict reduced-motion fallback — site stays crisp, readable, and calm */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .var-type-hover:hover,
+  .var-type-hover:focus-visible {
+    font-variation-settings: 'wdth' 100, 'wght' 500;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}

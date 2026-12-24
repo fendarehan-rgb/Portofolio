@@ -1,0 +1,186 @@
+@import 'tailwindcss';
+@import './motion.css';
+
+@theme {
+  /* Fonts — maximum 2 families */
+  --font-display: 'Archivo', 'Helvetica Neue', system-ui, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Dark-first warm obsidian palette + single functional accent */
+  --color-bg: #0b0b0a;
+  --color-surface: #121210;
+  --color-surface-elevated: #181715;
+  --color-ink: #f1eee6;
+  --color-ink-secondary: #a7a399;
+  --color-ink-muted: #7f7b72;
+  --color-accent: #d95d39;
+  --color-accent-hover: #e46b47;
+  --color-line: rgba(241, 238, 230, 0.11);
+  --color-line-strong: rgba(241, 238, 230, 0.24);
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0b0a;
+  --surface: #121210;
+  --surface-elevated: #181715;
+  --ink: #f1eee6;
+  --ink-secondary: #a7a399;
+  --ink-muted: #7f7b72;
+  --accent: #d95d39;
+  --accent-hover: #e46b47;
+  --line: rgba(241, 238, 230, 0.11);
+  --line-strong: rgba(241, 238, 230, 0.24);
+
+  /* Layout rhythm */
+  --container-max: 1480px;
+  --gutter: clamp(1.25rem, 4vw, 3.75rem);
+  --section-space: clamp(5rem, 11vw, 10rem);
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+body {
+  min-height: 100svh;
+  background-color: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
+  line-height: 1.6;
+}
+
+/* Native Lenis compatibility rules */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* Subtle static film grain micro-texture to prevent flat digital surfaces */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+/* Editorial container & section spacing */
+.site-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section-py {
+  padding-block: var(--section-space);
+}
+
+/* Display typography scale */
+.font-display-hero {
+  font-family: var(--font-display);
+  font-size: clamp(3.35rem, 9.4vw, 8.25rem);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  font-variation-settings: 'wdth' 96, 'wght' 500;
+}
+
+.font-display-section {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5.2vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.032em;
+  font-weight: 500;
+}
+
+.font-display-statement {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.8vw, 3.35rem);
+  line-height: 1.12;
+  letter-spacing: -0.028em;
+  font-weight: 400;
+}
+
+.meta-label {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* Selection & accessible focus rings */
+::selection {
+  background-color: var(--accent);
+  color: #0b0b0a;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* Skip link for keyboard accessibility */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: var(--gutter);
+  z-index: 120;
+  padding: 0.75rem 1.25rem;
+  background-color: var(--ink);
+  color: var(--bg);
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: top var(--motion-fast) var(--ease-standard);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* SplitText mask helper */
+.split-line-mask {
+  overflow: hidden;
+  display: block;
+}
+
+/* Subtle architectural scrollbar */
+@media (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(241, 238, 230, 0.18);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(241, 238, 230, 0.32);
+  }
+}
+
+/* Only hide native cursor subtly when custom cursor is active on pointer devices?
+   Per master prompt Section 16: "Pastikan native cursor tetap tersedia sebagai fallback."
+   So we intentionally keep native cursor visible for clarity & accessibility. */
