@@ -3,6 +3,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  // Relative base ensures assets resolve cleanly on GitHub Pages subpaths (/Portofolio/)
+  base: './',
   plugins: [react(), tailwindcss()],
   build: {
     target: 'es2022',
