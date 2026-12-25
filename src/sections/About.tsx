@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useGSAP } from '@gsap/react'
 import { ensureGsapRegistered, gsap, SplitText } from '../animations/gsapConfig'
+import { Profile } from '../components/Profile/Profile'
 import { motion } from '../config/motion'
 import { site } from '../data/site'
 import { useReducedMotion } from '../hooks/useReducedMotion'
@@ -133,6 +134,8 @@ export function About() {
             </dl>
           </div>
         </div>
+
+        <Profile />
       </div>
     </section>
   )
