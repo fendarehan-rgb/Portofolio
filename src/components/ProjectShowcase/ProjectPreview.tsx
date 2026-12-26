@@ -8,7 +8,7 @@ const LOAD_TIMEOUT = 8000
  * Unreachable or slow sites therefore keep showing the image. A browser cannot detect an
  * X-Frame-Options refusal from outside, so such sites must use preview.type "image".
  */
-export function ProjectPreview({ preview, name }: { preview: ProjectItem['preview']; name: string }) {
+export function ProjectPreview({ preview, name }: { preview: NonNullable<ProjectItem['preview']>; name: string }) {
   const boxRef = useRef<HTMLDivElement | null>(null)
   const [frame, setFrame] = useState<{ width: number; height: number; scale: number } | null>(null)
   const [state, setState] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle')

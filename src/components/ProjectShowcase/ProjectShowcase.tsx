@@ -33,7 +33,13 @@ export function ProjectShowcase({ project, index }: { project: ProjectItem; inde
               <span className="truncate text-[0.74rem] text-[var(--ink-muted)]">{host}</span>
             </span>
           ) : null}
-          <ProjectPreview preview={project.preview} name={project.name} />
+          {project.preview ? (
+            <ProjectPreview preview={project.preview} name={project.name} />
+          ) : (
+            <span className="flex aspect-[16/10] items-center justify-center bg-[var(--surface)] px-6 text-center text-[0.9rem] text-[var(--ink-muted)]">
+              No interface to preview yet
+            </span>
+          )}
         </a>
       </div>
 
@@ -71,6 +77,14 @@ export function ProjectShowcase({ project, index }: { project: ProjectItem; inde
             <dd className="text-[0.92rem] text-[var(--ink)]">{project.technologies.join(' · ')}</dd>
           </div>
         </dl>
+
+        {project.credit ? (
+          <p className="project-detail text-[0.78rem] leading-relaxed text-[var(--ink-muted)]">
+            <a href={project.credit.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+              {project.credit.label}
+            </a>
+          </p>
+        ) : null}
 
         {project.url ? (
           <a
