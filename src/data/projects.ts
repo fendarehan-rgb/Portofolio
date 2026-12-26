@@ -8,8 +8,6 @@ import gameMaker from '../assets/projects/game-maker-desktop.webp'
 import gameMakerMobile from '../assets/projects/game-maker-mobile.webp'
 import aiGameStudio from '../assets/projects/ai-game-studio-desktop.webp'
 import aiGameStudioMobile from '../assets/projects/ai-game-studio-mobile.webp'
-import liryzz from '../assets/projects/liryzz-desktop.webp'
-import liryzzMobile from '../assets/projects/liryzz-mobile.webp'
 
 export type ProjectType = 'Website' | 'Application' | 'Game' | 'AI' | 'Tool'
 export type ProjectStatus = 'Completed' | 'In Development' | 'Coming Soon' | 'Archived' | 'Malas Lanjutin'
@@ -138,22 +136,5 @@ export const projects: ProjectItem[] = [
       'A social space for roleplay characters in an academy with three majors. So far: design system, API contract, and database schema.',
     technologies: ['SQL', 'Design Tokens'],
     url: null,
-  },
-  {
-    id: 'liryzz',
-    name: 'LiRyzz',
-    type: 'Website',
-    date: '2026',
-    status: 'Malas Lanjutin',
-    purpose:
-      'A links and community page for LiRyzz, with content managed from a data file.',
-    technologies: ['HTML', 'JavaScript', 'Tailwind CSS', 'GitHub API'],
-    url: 'https://liryzzstore.web.id/',
-    preview: {
-      type: 'image',
-      image: liryzz,
-      imageMobile: liryzzMobile,
-      alt: 'LiRyzz interface',
-    },
   },
 ]
