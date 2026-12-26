@@ -75,8 +75,28 @@ const LIGHTS: Array<[number, number, number]> = [
   [826, 463, 1.1], [849, 470, 1.5], [874, 458, 1.2], [908, 446, 1.1],
 ]
 
-/** `depth` = share of hero height a layer lags behind the page; larger reads as farther. */
-const LAYERS = { sky: 0.26, far: 0.17, near: 0.1, trees: 0.04, front: -0.03 }
+// Sparse static stars: mostly faint, a few brighter, thinning out toward the horizon.
+const STARS = Array.from({ length: 110 }, (_, i) => {
+  const rare = noise(i + 900) > 0.93
+  return {
+    x: Math.round(noise(i + 100) * 1440),
+    y: Math.round(noise(i + 300) ** 1.5 * 420),
+    r: rare ? 1.4 : 0.45 + noise(i + 500) * 0.6,
+    o: rare ? 0.85 : 0.2 + noise(i + 700) * 0.45,
+  }
+})
+
+/**
+ * `depth`: share of hero height a layer lags behind the page (larger reads as farther).
+ * `zoom`: scale gained while scrolling. `sway`: px of pointer-driven shift.
+ */
+const LAYERS = {
+  sky: { depth: 0.42, zoom: 1, sway: 4 },
+  far: { depth: 0.28, zoom: 1.02, sway: 10 },
+  near: { depth: 0.16, zoom: 1.07, sway: 22 },
+  trees: { depth: 0.05, zoom: 1.14, sway: 36 },
+  front: { depth: -0.08, zoom: 1.24, sway: 56 },
+}
 
 export function HeroBackground() {
   const rootRef = useRef<HTMLDivElement | null>(null)
@@ -101,15 +121,38 @@ export function HeroBackground() {
               invalidateOnRefresh: true,
             },
           })
-          for (const [name, depth] of Object.entries(LAYERS)) {
+          for (const [name, { depth, zoom }] of Object.entries(LAYERS)) {
             timeline.to(
               root.querySelector(`[data-layer="${name}"]`),
-              { y: () => root.offsetHeight * depth * intensity, ease: 'none' },
+              {
+                y: () => root.offsetHeight * depth * intensity,
+                scale: 1 + (zoom - 1) * intensity,
+                transformOrigin: '50% 100%',
+                ease: 'none',
+              },
               0,
             )
           }
         },
       )
+
+      // Mouse only: nearer layers shift more, which is what sells the depth at rest.
+      gsap.matchMedia().add('(hover: hover) and (pointer: fine)', () => {
+        const movers = Object.entries(LAYERS).map(([name, { sway }]) => ({
+          sway,
+          to: gsap.quickTo(root.querySelector(`[data-layer="${name}"]`), 'x', {
+            duration: 1.1,
+            ease: 'power3.out',
+          }),
+        }))
+        const onMove = (e: PointerEvent) => {
+          if (window.scrollY > root.offsetHeight) return
+          const offset = (e.clientX / window.innerWidth - 0.5) * 2
+          for (const { sway, to } of movers) to(-offset * sway)
+        }
+        window.addEventListener('pointermove', onMove, { passive: true })
+        return () => window.removeEventListener('pointermove', onMove)
+      })
     },
     { scope: rootRef, dependencies: [reducedMotion] },
   )
@@ -117,18 +160,32 @@ export function HeroBackground() {
   return (
     <div ref={rootRef} aria-hidden="true" className="night">
       <div className="night-layer night-sky" data-layer="sky">
+        <svg className="night-stars" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMin slice" fill="#e6e1d3">
+          {STARS.map((star, i) => (
+            <circle key={i} cx={star.x} cy={star.y} r={star.r} opacity={star.o} />
+          ))}
+        </svg>
         <span className="night-moon" />
       </div>
 
       <div className="night-layer" data-layer="far">
         <svg className="night-range" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice">
-          <path d={FAR_RIDGE} fill="#171f29" />
+          {/* Haze thickens toward the base: distance cue without any glow. */}
+          <linearGradient id="night-haze-far" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#151c26" />
+            <stop offset="1" stopColor="#263242" />
+          </linearGradient>
+          <path d={FAR_RIDGE} fill="url(#night-haze-far)" />
         </svg>
       </div>
 
       <div className="night-layer" data-layer="near">
         <svg className="night-range" viewBox="0 0 1440 600" preserveAspectRatio="xMidYMax slice">
-          <path d={NEAR_RIDGE} fill="#10151b" />
+          <linearGradient id="night-haze-near" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#0e1217" />
+            <stop offset="1" stopColor="#18202a" />
+          </linearGradient>
+          <path d={NEAR_RIDGE} fill="url(#night-haze-near)" />
           <g fill="#e2a55c">
             {LIGHTS.map(([x, y, r]) => (
               <circle key={x} cx={x} cy={y} r={r} />
